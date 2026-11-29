@@ -23,7 +23,7 @@ To start a new deployment,
 run the following command on Toolforge after becoming the tool account:
 
 ```sh
-toolforge components deployment create
+toolforge deploy create
 ```
 
 This should automatically kick off an image build and restart the webservice at the end.
@@ -33,7 +33,7 @@ This should automatically kick off an image build and restart the webservice at 
 To inspect the overall deployment status, run:
 
 ```sh
-toolforge components deployment show
+toolforge deploy show
 ```
 
 To debug the image build step, it may be useful to trigger an image build explicitly –
@@ -78,7 +78,7 @@ For the available configuration variables, see the `config.yaml.example` file.
 ### Update
 
 The tool should automatically be updated on every push to the `main` branch.
-To trigger a manual update, run `toolforge components deployment create` as described above.
+To trigger a manual update, run `toolforge deploy create` as described above.
 
 ## Local development setup
 

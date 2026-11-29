@@ -118,7 +118,7 @@ git push -u origin main</code></pre>
 <p>
   Create a deploy token which will be used to deploy the tool from GitLab CI.
 </p>
-<pre><code>$ <kbd>toolforge components deploy-token create</kbd>
+<pre><code>$ <kbd>toolforge deploy token create</kbd>
 Token: <strong><var>77aaa3a5-6cee-4e86-a6f7-51a64e0ebb57</var></strong>
 Created: <var>2026-09-20T14:14:28.419839Z</var>
 </code></pre>
@@ -131,7 +131,7 @@ Created: <var>2026-09-20T14:14:28.419839Z</var>
   <q>Access token to deploy to the Toolforge Components Service from CI.</q>
 </p>
 <p>Create the initial deployment of the tool.</p>
-<pre><code>curl -sL https://gitlab.wikimedia.org/toolforge-repos/{% endraw %}{{ cookiecutter.tool_identifier }}{% raw %}/-/raw/main/toolforge.yaml | toolforge components config create</code></pre>
+<pre><code>curl -sL https://gitlab.wikimedia.org/toolforge-repos/{% endraw %}{{ cookiecutter.tool_identifier }}{% raw %}/-/raw/main/toolforge.yaml | toolforge config create</code></pre>
 <p>
   Your tool should now be running:
   visit <a href="https://{% endraw %}{{ cookiecutter.tool_identifier }}{% raw %}.toolforge.org/">{% endraw %}{{ cookiecutter.tool_identifier }}{% raw %}.toolforge.org</a> to check.
