@@ -2,9 +2,8 @@
 {% endif %}flask >= 2.0.0
 MarkupSafe
 mwapi
-mwoauth
+mwoauth2[Flask,mwapi]
 {% if cookiecutter.set_up_pytest == "True" %}pytest
 {% endif %}{% if cookiecutter.set_up_mypy == "True" %}mypy
 {% endif %}PyYAML
-requests_oauthlib
 toolforge >= 6.1.0
