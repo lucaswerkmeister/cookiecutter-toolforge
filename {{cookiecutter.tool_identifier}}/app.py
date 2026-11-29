@@ -4,9 +4,8 @@ import flask
 {% if cookiecutter.set_up_mypy == "True" %}from flask.typing import ResponseReturnValue as RRV
 {% endif %}from markupsafe import Markup
 import mwapi{% if cookiecutter.set_up_mypy == "True" %}  # type: ignore{% endif %}
-import mwoauth{% if cookiecutter.set_up_mypy == "True" %}  # type: ignore{% endif %}
+from mwoauth2 import MWOAuth2FlaskMWApi
 import random
-import requests_oauthlib{% if cookiecutter.set_up_mypy == "True" %}  # type: ignore{% endif %}
 import string
 import toolforge
 {% if cookiecutter.set_up_mypy == "True" %}from typing import Optional, Tuple
@@ -29,10 +28,11 @@ if not has_config:
     app.secret_key = random_string
 
 if 'OAUTH' in app.config:
-    oauth_config = app.config['OAUTH']
-    consumer_token = mwoauth.ConsumerToken(oauth_config['consumer_key'],
-                                           oauth_config['consumer_secret'])
-    index_php = 'https://{{ cookiecutter.wiki_domain }}/w/index.php'
+    oauth = MWOAuth2FlaskMWApi(
+        host='https://{{ cookiecutter.wiki_domain }}',
+        user_agent=user_agent,
+        app=app,
+    )
 
 
 @app.template_global()
@@ -81,37 +81,22 @@ def authentication_area(){% if cookiecutter.set_up_mypy == "True" %} -> Markup{%
     if 'OAUTH' not in app.config:
         return Markup()
 
-    session = authenticated_session()
-    if session is None:
+    profile = oauth.profile()
+    if profile is None:
         return (Markup(r'<span class="nav-item">') +
                 Markup(r'<a id="login" class="nav-link navbar-text" href="') +
                 Markup.escape(flask.url_for('login')) +
                 Markup(r'">Log in</a></span>'))
 
-    access_token = mwoauth.AccessToken(
-        **flask.session['oauth_access_token'])
-    identity = mwoauth.identify(index_php,
-                                consumer_token,
-                                access_token)
-
     return (Markup(r'<span class="nav-item navbar-text">Logged in as ') +
-            user_link(identity['username']) +
+            user_link(profile['username']) +
             Markup(r'</span>'))
 
 
 def authenticated_session(){% if cookiecutter.set_up_mypy == "True" %} -> Optional[mwapi.Session]{% endif %}:
-    if 'oauth_access_token' not in flask.session:
+    if 'OAUTH' not in app.config:
         return None
-
-    access_token = mwoauth.AccessToken(
-        **flask.session['oauth_access_token'])
-    auth = requests_oauthlib.OAuth1(client_key=consumer_token.key,
-                                    client_secret=consumer_token.secret,
-                                    resource_owner_key=access_token.key,
-                                    resource_owner_secret=access_token.secret)
-    return mwapi.Session(host='https://{{ cookiecutter.wiki_domain }}',
-                         auth=auth,
-                         user_agent=user_agent)
+    return oauth.mwapi_session()
 
 
 @app.route('/')
@@ -163,34 +148,22 @@ def praise(){% if cookiecutter.set_up_mypy == "True" %} -> RRV{% endif %}:
 
 @app.route('/login')
 def login(){% if cookiecutter.set_up_mypy == "True" %} -> RRV{% endif %}:
-    redirect, request_token = mwoauth.initiate(index_php,
-                                               consumer_token,
-                                               user_agent=user_agent)
-    flask.session['oauth_request_token'] = dict(zip(request_token._fields,
-                                                    request_token))
     return_url = flask.request.referrer
     if return_url and return_url.startswith(full_url('index')):
         flask.session['oauth_redirect_target'] = return_url
-    return flask.redirect(redirect)
+    return flask.redirect(oauth.authorization_url())
 
 
 @app.route('/oauth/callback')
 def oauth_callback(){% if cookiecutter.set_up_mypy == "True" %} -> RRV{% endif %}:
-    oauth_request_token = flask.session.pop('oauth_request_token', None)
-    if oauth_request_token is None:
-        already_logged_in = 'oauth_access_token' in flask.session
+    try:
+        oauth.fetch_token()
+    except KeyError:
+        already_logged_in = oauth.has_access_token()
         query_string = flask.request.query_string.decode('utf8')
         return flask.render_template('error-oauth-callback.html',
                                      already_logged_in=already_logged_in,
                                      query_string=query_string)
-    request_token = mwoauth.RequestToken(**oauth_request_token)
-    access_token = mwoauth.complete(index_php,
-                                    consumer_token,
-                                    request_token,
-                                    flask.request.query_string,
-                                    user_agent=user_agent)
-    flask.session['oauth_access_token'] = dict(zip(access_token._fields,
-                                                   access_token))
     flask.session.permanent = True
     flask.session.pop('csrf_token', None)
     redirect_target = flask.session.pop('oauth_redirect_target', None)

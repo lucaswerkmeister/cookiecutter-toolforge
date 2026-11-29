@@ -1,4 +1,4 @@
 # Toolforge webservice template
 # Provide default arguments for `webservice` commands for this tool.
-type: python3.11
+type: python3.13
 health-check-path: /healthz
