@@ -6,7 +6,7 @@ for Wikimedia Toolforge tools using the Flask Python framework.
 ## Usage
 
 [Install `cookiecutter`](https://cookiecutter.readthedocs.io/en/latest/installation.html) if it’s not already installed on your system.
-On a Linux system, the following command should work:
+On a Linux system, you can try the following command, which will either work or tell you what to use instead:
 
 ```sh
 sudo pip install cookiecutter
