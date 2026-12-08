@@ -65,7 +65,7 @@ You will be prompted for the following variables:
 The full list of features is on the tool’s default index page once you follow the instructions above,
 but in brief, this template includes:
 
-* A basic HTML template, using Bootstrap v4.0.
+* A basic HTML template, using Bootstrap v5.3.
 * Examples of Flask routing and templating.
 * Form handling, including CSRF protection.
 * Authentication against Wikimedia sites using OAuth.
