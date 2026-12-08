@@ -25,8 +25,8 @@ Change into that directory, install dependencies and run the tool locally:
 
 ```sh
 cd <tool_identifier>
-pip install -r requirements.txt
-FLASK_ENV=development FLASK_APP=app.py flask run
+pip3 install -r requirements.txt
+flask --debug run
 ```
 
 Then, open http://localhost:5000/ and follow the further instructions there.
